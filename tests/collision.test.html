@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Snake — collision logic tests</title>
+  <style>
+    body { font-family: monospace; padding: 1rem; }
+    .pass { color: green; }
+    .fail { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Collision logic tests</h1>
+  <ul id="results"></ul>
+  <p id="summary"></p>
+
+  <script src="../script.js"></script>
+  <script>
+    const results = document.getElementById("results");
+    let passed = 0;
+    let failed = 0;
+
+    function assertEqual(actual, expected, description) {
+      const ok = JSON.stringify(actual) === JSON.stringify(expected);
+      const li = document.createElement("li");
+      li.className = ok ? "pass" : "fail";
+      li.textContent = `${ok ? "PASS" : "FAIL"} — ${description}` +
+        (ok ? "" : ` (expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)})`);
+      results.appendChild(li);
+      ok ? passed++ : failed++;
+    }
+
+    // getNextHeadPosition
+    assertEqual(getNextHeadPosition({ x: 5, y: 5 }, "up"), { x: 5, y: 4 }, "moving up decreases y");
+    assertEqual(getNextHeadPosition({ x: 5, y: 5 }, "down"), { x: 5, y: 6 }, "moving down increases y");
+    assertEqual(getNextHeadPosition({ x: 5, y: 5 }, "left"), { x: 4, y: 5 }, "moving left decreases x");
+    assertEqual(getNextHeadPosition({ x: 5, y: 5 }, "right"), { x: 6, y: 5 }, "moving right increases x");
+
+    // isWallCollision
+    assertEqual(isWallCollision({ x: 0, y: 0 }, 20), false, "top-left corner is in bounds");
+    assertEqual(isWallCollision({ x: 19, y: 19 }, 20), false, "bottom-right corner is in bounds");
+    assertEqual(isWallCollision({ x: -1, y: 5 }, 20), true, "negative x hits the wall");
+    assertEqual(isWallCollision({ x: 5, y: 20 }, 20), true, "y at cell count hits the wall");
+
+    // isSelfCollision
+    const body = [{ x: 3, y: 3 }, { x: 4, y: 3 }, { x: 5, y: 3 }];
+    assertEqual(isSelfCollision({ x: 4, y: 3 }, body), true, "position overlapping the body is a collision");
+    assertEqual(isSelfCollision({ x: 9, y: 9 }, body), false, "position away from the body is not a collision");
+
+    // isFoodEaten
+    assertEqual(isFoodEaten({ x: 2, y: 2 }, { x: 2, y: 2 }), true, "head on food is eaten");
+    assertEqual(isFoodEaten({ x: 2, y: 2 }, { x: 3, y: 2 }), false, "head off food is not eaten");
+
+    // isOppositeDirection
+    assertEqual(isOppositeDirection("up", "down"), true, "up/down are opposites");
+    assertEqual(isOppositeDirection("left", "right"), true, "left/right are opposites");
+    assertEqual(isOppositeDirection("up", "left"), false, "up/left are not opposites");
+
+    document.getElementById("summary").textContent = `${passed} passed, ${failed} failed`;
+    document.title = failed === 0 ? "Tests: all passed" : `Tests: ${failed} failed`;
+  </script>
+</body>
+</html>
